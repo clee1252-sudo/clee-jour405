@@ -26,7 +26,7 @@ head(md_turnout)
 
 Before building our model, let's explore the data to understand the variables and their relationships. Examine the correlation matrix to see how the independent variables relate to each other and to the dependent variable (voter turnout). Which variables seem to be correlated? Are there any that are not correlated at all? Also look at the multiple scatterplots. Which variables seem to have a linear relationship with the dependent variable? Which do not?
 
-ANSWER HERE
+It seems to me that pct_unemployed and pct_white are strongly correlated with turnout, but in different directions. A larger unemployed population indicates a smaller voter turnout, while a larger white population indicates a larger voter turnout. The variable pct_bachelors_higher is very weakly correlated in a positive direction. Viewing the scatterplots, there is the strongest evidence to indicate that pct_unemployed and pct_white have a linear relationship with turnout, while population and pct_bachelors_higher do not seem to have a linear relationship with turnout.
 
 ```{r}
 # Summary statistics
@@ -87,7 +87,7 @@ The coefficients tell us the estimated effect of each independent variable on th
 
 Examine the output of the model, checking the coefficients, residuals, and overall model fit. How well does this multiple variable model predict turnout? Do any of the variables seem to be insignificant? Is this a useful model, based on what you've seen? Why?
 
-ANSWER HERE
+Our median, 0.000494, is very close to zero, which is good and indicates that our model is close to our real data. The model tells us similar information to our correlation index: pct_white is positively correlated with turnout and pct_unemployed is negatively correlated with turnout. Additionally, we learn that only pct_white, median_age, and income produce statistically significant results. The others, meaning population, pct_bachelors_higher, and pct_unemployed, produce statistically insignificant results. The model sports a very attractive adjusted r-squared value, 0.8023, which indicates that 80% of the data are a result of the predictors. This model is useful, but can be further honed.
 
 ```{r}
 # Build initial model with all predictors
@@ -101,19 +101,19 @@ summary(initial_model)
 
 Create three alternative models by adding or removing variables to see if we can improve the model's performance. Turnout will always be the dependent variable, but you should alter the independent variables by removing or adding some. Then compare the models using adjusted R-squared values. Are any of the models significantly better than the others?
 
-ANSWER HERE
+Model 2, which I created by gleaning the statistically significant variables from the full model, performs just as well as the full model when compared by adjusted r-squared values. Meanwhile, my two other models, which I created by using the predictors of larger coefficients and negative coefficients, perform weaker.
 
 ```{r}
 # Model 2
-model2 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model2 <- lm(turnout ~ pct_white + median_age + income, data = md_turnout)
 summary(model2)
 
 # Model 3
-model3 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model3 <- lm(turnout ~ pct_white + pct_unemployed + pct_bachelors_higher, data = md_turnout)
 summary(model3)
 
 # Model 4
-model4 <- lm(turnout ~ REPLACE ME, data = md_turnout)
+model4 <- lm(turnout ~ pct_unemployed + pct_bachelors_higher + population, data = md_turnout)
 summary(model4)
 
 # Compare models
@@ -141,4 +141,4 @@ ggplot(model_comparison, aes(x = reorder(Model, Adjusted_R_squared), y = Adjuste
 
 Without using the words "multiple regression model", describe how you could use this analysis to cover an election or voter participation story.
 
-ANSWER HERE
+This analysis would be most helpful in determining what factors in a voter most affect turnout, whether it be race, marital status, education level, employment status... the possibilities are endless and it's just a matter of obtaining these predictors to see if they meaningfully impact voter turnout.
