@@ -14,3 +14,12 @@ cohen's d —> could i use cohen's d to analyze mean ridership figures between g
 
 11.9 // "data explorations"
 —
+```{r}
+library(tidyverse)
+md_daily_gas_prices <- read_csv("daily.csv")
+wmata_daily_transit <- read_csv("wmata.csv")
+```
+gas data —> from prof. willis, obtained through the state of maryland. covers data going back to november 2024 all the way to november 2026. i am most interested in the figures relating to consumer fuel, so unleaded 87 in our region (B). i'd like to get a better grasp on all that is provided in this document.
+
+WMATA data —> from their online dashboard, metro rail & metro bus data. spans all the way from january 2025 to
+november 2026. interested in metro bus and metro rail data, but i feel that we'd see the most fluctuations in the metro bus data.
