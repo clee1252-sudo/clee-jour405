@@ -1,3 +1,46 @@
+12.14 // final project submission
+—
+```{r}
+# Here, I am loading Tidyverse and Corrplot to utilize their neat functions that help me perform descriptive statistics.
+library(tidyverse)
+library(corrplot)
+```
+
+```{r}
+
+# This is me recalling my Maryland gas price data as given to me by Prof. Willis taken from the state database as well as my WMATA transit data I obtained through a data specialist at WMATA.
+md_daily_gas_prices <- read_csv("daily.csv")
+wmata_daily_transit <- read_csv("wmata.csv")
+```
+
+```{r}
+# There's almost too much data to work with in the gas price file, so I'm filtering some of it out here. I'm selecting gas prices in region B (the region that includes Prince George's, Montgomery and Frederick Counties), unleaded 87 (what most commuters are using, non-diesel) and fuel delivered by tankwagon (the transports of lesser volume that deliver to gas stations). I'm calling this new data set "filtered_gas."
+filtered_gas <- md_daily_gas_prices |>
+  filter(region == 'B', product_code == 'unl87', delivery_type == 'tankwagon')
+```
+
+```{r}
+# Let's use ggplot to make a line graph and see the fluctuation of gas prices from January 1 to November 23, 2026. Our function "geom_line" draws our line for us.
+ggplot(filtered_gas, aes(x = date, y = price)) +
+  geom_line(color = "orange", linewidth = 0.7)
+```
+
+```{r}
+# Stellar. With this graph, we can clearly see the rapid effects of the Hormuz crisis and the wider Iran War. My hypothesis is that this significant jump in gas prices beginning in March led more people to use WMATA services, which did not fluctuate in price. Let's see that data, too. This data set spans from January 1 to November 30, 2026.
+
+ggplot(wmata_daily_transit, aes(x = date, y = total)) +
+  geom_line(color = "blue", linewidth = 1)
+```
+
+```{r}
+# Now, let's combine these two data sets so we can perform some linear regression.
+dual_data <- inner_join(filtered_gas, wmata_daily_transit, by="date")
+
+# With our joined data set, which I've titled "dual_data," I can build a series of models and see how/if day-to-day gas prices impact not only the grand total of WMATA travel, but also Metro Bus and Metro Rail data individually.
+
+total_model <- lm()
+```
+
 11.24 // "trials, errors & lessons"
 —
 ```{r}
