@@ -37,8 +37,11 @@ ggplot(wmata_daily_transit, aes(x = date, y = total)) +
 dual_data <- inner_join(filtered_gas, wmata_daily_transit, by="date")
 
 # With our joined data set, which I've titled "dual_data," I can build a series of models and see how/if day-to-day gas prices impact not only the grand total of WMATA travel, but also Metro Bus and Metro Rail data individually.
+total_model <- lm(total ~ price, data = dual_data)
+summary(total_model)
+```
+```{r}
 
-total_model <- lm()
 ```
 
 11.24 // "trials, errors & lessons"
