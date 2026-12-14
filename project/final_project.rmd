@@ -1,3 +1,53 @@
+11.24 // "trials, errors & lessons"
+—
+```{r}
+library(tidyverse)
+library(corrplot)
+md_daily_gas_prices <- read_csv("daily.csv")
+wmata_daily_transit <- read_csv("wmata.csv")
+
+filtered_gas <- md_daily_gas_prices |>
+  filter(region == 'B', product_code == 'unl87', delivery_type == 'tankwagon')
+
+# here, i have a filtered data set of fuel that only shows gas sales to the PG, moco, & fredco areas, as well as only 87 fuel sales, or the kind of gasoline that most everyday americans use. tankwagons carry fuel to gas stations (i think) so i'm just looking at their prices.
+
+# the data is so vast and i'm not sure how to cut out the dates i don't want with R, so i just did it manually in a text editor by opening the .csv.
+
+ggplot(filtered_gas, aes(x = date, y = price)) +
+  geom_line(color = "orange", linewidth = 1)
+
+# we can very, very easily see the impacts of the iran war on local fuel prices.
+```
+now i'm going to try to combine the gas price data with the wmata data.
+
+```{r}
+ggplot(wmata_daily_transit, aes(x = date, y = total)) +
+  geom_line(color = "blue", linewidth = 1)
+
+# clearly, there's a lot of fluctuation day to day.
+```
+i've really been struggling with adding the two data sets together. how can i do that?
+
+```{r}
+both_together <- inner_join(filtered_gas, wmata_daily_transit, by="date")
+
+# hooray! now i can try a linear regression.
+
+model <- lm(total ~ price, data = both_together)
+summary(model)
+```
+so our p-value is incredibly small and thus making the results of our model statistically significant. great! but only 11% of our data is produced by gas price fluctuations. bummer.
+
+```{r}
+selected_vars <- both_together |>  select(price, total)
+cor(selected_vars)
+corr_matrix <- cor(selected_vars)
+corrplot(corr_matrix, method = "circle")
+```
+it seems that price doesn't have a significant impact on total ridership at all.
+
+
+
 11.16 // "the tests you could run"
 —
 confidence interval -> i'm not sure how i would adjust for the sample with a study like this, as the goal of my project is to examine gasoline prices versus public transit ridership. i'm only going to examine gas prices to the time when they started to seriously increase (beginning of 2026), so i don't know if or how i would adjust with that sample. would i adjust for the sample of riders, too?
@@ -16,6 +66,8 @@ cohen's d —> could i use cohen's d to analyze mean ridership figures between g
 —
 ```{r}
 library(tidyverse)
+#install.packages('corrplot')
+library(corrplot)
 md_daily_gas_prices <- read_csv("daily.csv")
 wmata_daily_transit <- read_csv("wmata.csv")
 ```
