@@ -1,4 +1,4 @@
-date,day-of-week,weekday-saturday-sunday,Holiday,Metro Bus,metro-rail,total
+date,day-of-week,weekday-saturday-sunday,holiday,metrobus,metrorail,total
 2026-11-30,Mon,Weekday,No,"363,916","460,346","824,262"
 2026-11-29,Sun,Sunday,No,"183,346","200,402","383,748"
 2026-11-28,Sat,Saturday,No,"208,418","268,525","476,943"
