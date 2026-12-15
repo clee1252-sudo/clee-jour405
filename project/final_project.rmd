@@ -29,11 +29,11 @@ ggplot(filtered_gas, aes(x = date, y = price)) +
 # Stellar. With this graph, we can clearly see the rapid effects of the Hormuz crisis and the wider Iran War. My hypothesis is that this significant jump in gas prices beginning in March led more people to use WMATA services, which did not fluctuate in price. Let's see that data, too. This data set spans from January 1 to November 30, 2026.
 
 ggplot(wmata_daily_transit, aes(x = date, y = total)) +
-  geom_line(color = "blue", linewidth = 1)
+  geom_line(color = "blue", linewidth = 0.5)
 ```
 
 ```{r}
-# Now, let's combine these two data sets so we can perform some linear regression.
+# Lots of daily fluctuations in this graph. Now, let's combine these two data sets so we can perform some linear regression.
 dual_data <- inner_join(filtered_gas, wmata_daily_transit, by="date")
 
 # With our joined data set, which I've titled "dual_data," I can build a series of models and see how/if day-to-day gas prices impact not only the grand total of WMATA travel, but also Metro Bus and Metro Rail data individually.
@@ -41,7 +41,50 @@ total_model <- lm(total ~ price, data = dual_data)
 summary(total_model)
 ```
 ```{r}
+# Taking a cursory look at total_model, our p-value of 0.00000001817 indicates statistical significance, which means that these results are very unlikely to have emerged from random chance. Our adjusted r-squared of 0.105, or about 11%, means that 11% of the variance in our data is accounted for by the model. Let's try just the bus data.
+bus_model <- lm(metrobus ~ price, data = dual_data)
+summary(bus_model)
+```
+```{r}
+# Not a vastly different result. Let's try just the rail.
+rail_model <- lm(metrorail ~ price, data = dual_data)
+summary(rail_model)
+```
+```{r}
+# Interesting that we get a slightly lower adjusted r-squared with just the rail data. As suggested by Prof. Willis, and utilizing his suggested code, we can factor in days of the week and holidays with our grand total to create a new, adjusted model that should work better.
+adjusted_model <- lm(
+  total ~ price +
+    factor(`day-of-week`) +
+    factor(holiday) +
+    factor(format(date, "%m")),
+  data = dual_data
+)
+summary(adjusted_model)
+```
+```{r}
+# This adjusted model features a significantly greater adjusted r-squared value, 0.751, which means that the model accounts for roughly three quarters of variance in the daily totals. It still maintains statistical significance with our p-value of 0.00000000000000022. If I'm not mistaken, every time the price increases (by $1?), we get 40,519 additional riders. Next I'd like to look at the residuals, and see if the transit days with the greatest residuals align with our days with highest gas prices.
+dual_data <- dual_data |>
+  mutate(
+    predicted = predict(adjusted_model),
+    residual = total - predicted
+  ) |>
+  arrange(desc(residual))
 
+head(dual_data |> select(1, total, price, predicted, residual), 15)
+```
+```{r}
+# Interestingly enough, nearly all of our biggest WMATA transit days are after the Iran War started and gas prices spiked above $3. However, this is not really enough evidence to start writing a story. My data only runs through this year and the Iran War has been in progress for most of the year. Shall we run a correlation matrix?
+selected_vars <- dual_data |>  select(price, total)
+cor(selected_vars)
+corr_matrix <- cor(selected_vars)
+corrplot(corr_matrix, method = "circle")
+```
+```{r}
+# According to our correlation matrix, it seems that price does have something of an impact on total. In fact, increasing price increases our total. This is a step towards my hypothesis. But is it enough?
+
+# Story pitch: It's clear that there's evidence supporting my hypothesis that rising gas prices increased WMATA ridership, but I don't feel that it's enough to be noteworthy just yet. Yes, there's statistical significance in our data provided through the models, and a noticeable correlation between price and total as shown in our correlation matrix, and our high residual days align with high price days, and these price hikes accompany real ridership increases of thousands of passengers, but there's nothing screaming out to me that says "this is conclusive and deserves a pointed story." With our adjusted model, I could write something up like "Gas price increases bring 40,000 new riders per dollar(?) to WMATA in the DC region," or something more broad, like "Gas price hikes could be increasing WMATA transit in the region," but I think this requires more analysis. I feel that the next steps in possibly making this into a real story would be to get a larger swath of data both before and after noticeable Hormuz crisis price hikes — data pre-2026, stuff into 2024 and 2025 and data well into 2027 now that prices have come down.
+
+# I think I'd feel comfortable writing something more speculative than conclusive, like "Possibility that Hormuz crisis gas prices have bumped WMATA ridership" and include my interesting multiple regression analysis. Everything points in the direction of my hypothesis being true and the results are statistically significant, but I feel like I should be seeing indisputable numbers. I'd like more data analytics tools at my fingertips — maybe a job for JOUR472 if I decide to switch into it.
 ```
 
 11.24 // "trials, errors & lessons"
